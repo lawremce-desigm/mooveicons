@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Iconify Icon Picker</title>
+  <style>
+    /* Minimalistic & Sleek Figma Plugin UI */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    /* Clean Header Design */
+    .header {
+      background: #ffffff;
+      border-bottom: 1px solid #f0f0f0;
+      padding: 20px 24px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Sleek Search Bar */
+    #search {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 400;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+      background: #ffffff;
+      transition: all 0.2s ease;
+      color: #374151;
+    }
+
+    #search:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    #search::placeholder {
+      color: #9ca3af;
+    }
+
+    /* Minimal Category Tabs */
+    .category-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+      color: #374151;
+    }
+
+    .tab-btn.active {
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+
+    /* Style Filter Dropdown */
+    .style-filter {
+      margin-bottom: 16px;
+    }
+
+    #styleFilter {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 16px;
+      padding-right: 32px;
+    }
+
+    #styleFilter:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    #styleFilter:hover {
+      border-color: #d1d5db;
+    }
+
+    /* Clean Results Grid */
+    #results {
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+      background: #ffffff;
+      /* Optimize for large lists */
+      will-change: scroll-position;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Minimal Icon Cards */
+    .icon-card {
+      background: #ffffff;
+      border: 1px solid #f3f4f6;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 48px;
+      position: relative;
+      aspect-ratio: 1;
+    }
+
+    .icon-card:hover {
+      border-color: #6366f1;
+      background: #f8fafc;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .icon-card:active {
+      transform: translateY(0);
+    }
+
+    .icon-card img {
+      width: 20px;
+      height: 20px;
+      opacity: 0.7;
+      transition: opacity 0.2s ease;
+    }
+
+    .icon-card:hover img {
+      opacity: 1;
+    }
+
+    /* Clean Loading States */
+    .loading {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: #6b7280;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .loading::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      border: 2px solid #e5e7eb;
+      border-top: 2px solid #6366f1;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: #9ca3af;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Minimal Scrollbar */
+    #results::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #results::-webkit-scrollbar-track {
+      background: #f9fafb;
+    }
+
+    #results::-webkit-scrollbar-thumb {
+      background: #e5e7eb;
+      border-radius: 3px;
+    }
+
+    #results::-webkit-scrollbar-thumb:hover {
+      background: #d1d5db;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 400px) {
+      .header {
+        padding: 16px 20px 12px;
+      }
+      
+      #results {
+        padding: 16px 20px;
+        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+        gap: 6px;
+      }
+      
+      .icon-card {
+        padding: 8px;
+        min-height: 44px;
+      }
+      
+      .icon-card img {
+        width: 18px;
+        height: 18px;
+      }
+      
+      #search {
+        padding: 10px 14px;
+        font-size: 13px;
+      }
+      
+      .tab-btn {
+        padding: 5px 10px;
+        font-size: 11px;
+      }
+    }
+
+    /* Subtle Animation for icon cards on load */
+    .icon-card {
+      animation: fadeIn 0.3s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Stagger animation for grid items */
+    .icon-card:nth-child(1) { animation-delay: 0.05s; }
+    .icon-card:nth-child(2) { animation-delay: 0.1s; }
+    .icon-card:nth-child(3) { animation-delay: 0.15s; }
+    .icon-card:nth-child(4) { animation-delay: 0.2s; }
+    .icon-card:nth-child(5) { animation-delay: 0.25s; }
+    .icon-card:nth-child(6) { animation-delay: 0.3s; }
+    .icon-card:nth-child(7) { animation-delay: 0.35s; }
+    .icon-card:nth-child(8) { animation-delay: 0.4s; }
+    .icon-card:nth-child(9) { animation-delay: 0.45s; }
+    .icon-card:nth-child(10) { animation-delay: 0.5s; }
+
+    /* Pagination Styles */
+    .pagination {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .pagination-btn {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    .pagination-btn:disabled {
+      background: #e5e7eb;
+      color: #9ca3af;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .pagination-info {
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    /* New styles for scroll indicator */
+    .scroll-indicator {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 20px;
+      color: #6b7280;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .scroll-indicator-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scroll-spinner {
+      border: 2px solid #e5e7eb;
+      border-top: 2px solid #6366f1;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      animation: spin 1s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <input type="text" id="search" placeholder="Search Icons…" />
+    <div class="style-filter">
+      <select id="styleFilter">
+        <option value="all">All Styles</option>
+        <option value="baseline">Filled</option>
+        <option value="outline">Outlined</option>
+        <option value="round">Rounded</option>
+        <option value="twotone">Two-tone</option>
+        <option value="sharp">Sharp</option>
+      </select>
+    </div>
+  </div>
+  
+  <div id="results"></div>
+
+  <script>
+    const searchInput = document.getElementById('search');
+    const styleFilter = document.getElementById('styleFilter');
+    const results = document.getElementById('results');
+
+    let allIcons = [];
+    let filteredIcons = [];
+    let currentPage = 0;
+    const iconsPerPage = 100;
+    let isLoading = false;
+    let hasMoreIcons = true;
+
+    // Popular Material Design Icons as fallback for all styles
+    const fallbackIcons = {
+      baseline: [
+        'mdi:home', 'mdi:cog', 'mdi:account', 'mdi:menu', 'mdi:close',
+        'mdi:plus', 'mdi:minus', 'mdi:check', 'mdi:star', 'mdi:heart',
+        'mdi:eye', 'mdi:eye-off', 'mdi:lock', 'mdi:lock-open', 'mdi:download',
+        'mdi:upload', 'mdi:share', 'mdi:link', 'mdi:content-copy', 'mdi:pencil',
+        'mdi:delete', 'mdi:content-save', 'mdi:refresh', 'mdi:sync', 'mdi:rotate-left',
+        'mdi:rotate-right', 'mdi:magnify-plus', 'mdi:magnify-minus', 'mdi:fullscreen',
+        'mdi:filter-list', 'mdi:sort', 'mdi:magnify', 'mdi:calendar', 'mdi:clock',
+        'mdi:bell', 'mdi:email', 'mdi:phone', 'mdi:message', 'mdi:chat',
+        'mdi:comment', 'mdi:reply', 'mdi:send', 'mdi:phone-call', 'mdi:video',
+        'mdi:camera', 'mdi:microphone', 'mdi:volume-high', 'mdi:volume-off', 'mdi:volume-low',
+        'mdi:headphones', 'mdi:speaker', 'mdi:radio', 'mdi:television', 'mdi:arrow-left',
+        'mdi:arrow-right', 'mdi:arrow-up', 'mdi:arrow-down', 'mdi:chevron-left',
+        'mdi:chevron-right', 'mdi:chevron-up', 'mdi:chevron-down', 'mdi:play',
+        'mdi:pause', 'mdi:stop', 'mdi:replay', 'mdi:skip-previous',
+        'mdi:skip-next', 'mdi:keyboard-arrow-down', 'mdi:keyboard-arrow-up', 'mdi:keyboard-arrow-left',
+        'mdi:keyboard-arrow-right', 'mdi:flip-horizontal', 'mdi:fullscreen-exit', 'mdi:filter-off',
+        'mdi:bell-off', 'mdi:forum', 'mdi:forward', 'mdi:volume-medium'
+      ],
+      outline: [
+        'mdi:home-outline', 'mdi:cog-outline', 'mdi:account-outline', 'mdi:menu', 'mdi:close',
+        'mdi:plus', 'mdi:minus', 'mdi:check', 'mdi:star-outline', 'mdi:heart-outline',
+        'mdi:eye-outline', 'mdi:eye-off-outline', 'mdi:lock-outline', 'mdi:lock-open-outline', 'mdi:download-outline',
+        'mdi:upload-outline', 'mdi:share-outline', 'mdi:link-outline', 'mdi:content-copy', 'mdi:pencil-outline',
+        'mdi:delete-outline', 'mdi:content-save-outline', 'mdi:refresh', 'mdi:sync', 'mdi:rotate-left',
+        'mdi:rotate-right', 'mdi:magnify-plus', 'mdi:magnify-minus', 'mdi:fullscreen',
+        'mdi:filter-list', 'mdi:sort', 'mdi:magnify', 'mdi:calendar-outline', 'mdi:clock-outline',
+        'mdi:bell-outline', 'mdi:email-outline', 'mdi:phone-outline', 'mdi:message-outline', 'mdi:chat-outline',
+        'mdi:comment-outline', 'mdi:reply-outline', 'mdi:send-outline', 'mdi:phone-call-outline', 'mdi:video-outline',
+        'mdi:camera-outline', 'mdi:microphone-outline', 'mdi:volume-high', 'mdi:volume-off', 'mdi:volume-low',
+        'mdi:headphones', 'mdi:speaker', 'mdi:radio', 'mdi:television', 'mdi:arrow-left',
+        'mdi:arrow-right', 'mdi:arrow-up', 'mdi:arrow-down', 'mdi:chevron-left',
+        'mdi:chevron-right', 'mdi:chevron-up', 'mdi:chevron-down', 'mdi:play',
+        'mdi:pause', 'mdi:stop', 'mdi:replay', 'mdi:skip-previous',
+        'mdi:skip-next', 'mdi:keyboard-arrow-down', 'mdi:keyboard-arrow-up', 'mdi:keyboard-arrow-left',
+        'mdi:keyboard-arrow-right', 'mdi:flip-horizontal', 'mdi:fullscreen-exit', 'mdi:filter-off',
+        'mdi:bell-off-outline', 'mdi:forum-outline', 'mdi:forward', 'mdi:volume-medium'
+      ],
+      round: [
+        'mdi:home', 'mdi:cog', 'mdi:account', 'mdi:menu', 'mdi:close',
+        'mdi:plus', 'mdi:minus', 'mdi:check', 'mdi:star', 'mdi:heart',
+        'mdi:eye', 'mdi:eye-off', 'mdi:lock', 'mdi:lock-open', 'mdi:download',
+        'mdi:upload', 'mdi:share', 'mdi:link', 'mdi:content-copy', 'mdi:pencil',
+        'mdi:delete', 'mdi:content-save', 'mdi:refresh', 'mdi:sync', 'mdi:rotate-left',
+        'mdi:rotate-right', 'mdi:magnify-plus', 'mdi:magnify-minus', 'mdi:fullscreen',
+        'mdi:filter-list', 'mdi:sort', 'mdi:magnify', 'mdi:calendar', 'mdi:clock',
+        'mdi:bell', 'mdi:email', 'mdi:phone', 'mdi:message', 'mdi:chat',
+        'mdi:comment', 'mdi:reply', 'mdi:send', 'mdi:phone-call', 'mdi:video',
+        'mdi:camera', 'mdi:microphone', 'mdi:volume-high', 'mdi:volume-off', 'mdi:volume-low',
+        'mdi:headphones', 'mdi:speaker', 'mdi:radio', 'mdi:television', 'mdi:arrow-left',
+        'mdi:arrow-right', 'mdi:arrow-up', 'mdi:arrow-down', 'mdi:chevron-left',
+        'mdi:chevron-right', 'mdi:chevron-up', 'mdi:chevron-down', 'mdi:play',
+        'mdi:pause', 'mdi:stop', 'mdi:replay', 'mdi:skip-previous',
+        'mdi:skip-next', 'mdi:keyboard-arrow-down', 'mdi:keyboard-arrow-up', 'mdi:keyboard-arrow-left',
+        'mdi:keyboard-arrow-right', 'mdi:flip-horizontal', 'mdi:fullscreen-exit', 'mdi:filter-off',
+        'mdi:bell-off', 'mdi:forum', 'mdi:forward', 'mdi:volume-medium'
+      ],
+      twotone: [
+        'mdi:home', 'mdi:cog', 'mdi:account', 'mdi:menu', 'mdi:close',
+        'mdi:plus', 'mdi:minus', 'mdi:check', 'mdi:star', 'mdi:heart',
+        'mdi:eye', 'mdi:eye-off', 'mdi:lock', 'mdi:lock-open', 'mdi:download',
+        'mdi:upload', 'mdi:share', 'mdi:link', 'mdi:content-copy', 'mdi:pencil',
+        'mdi:delete', 'mdi:content-save', 'mdi:refresh', 'mdi:sync', 'mdi:rotate-left',
+        'mdi:rotate-right', 'mdi:magnify-plus', 'mdi:magnify-minus', 'mdi:fullscreen',
+        'mdi:filter-list', 'mdi:sort', 'mdi:magnify', 'mdi:calendar', 'mdi:clock',
+        'mdi:bell', 'mdi:email', 'mdi:phone', 'mdi:message', 'mdi:chat',
+        'mdi:comment', 'mdi:reply', 'mdi:send', 'mdi:phone-call', 'mdi:video',
+        'mdi:camera', 'mdi:microphone', 'mdi:volume-high', 'mdi:volume-off', 'mdi:volume-low',
+        'mdi:headphones', 'mdi:speaker', 'mdi:radio', 'mdi:television', 'mdi:arrow-left',
+        'mdi:arrow-right', 'mdi:arrow-up', 'mdi:arrow-down', 'mdi:chevron-left',
+        'mdi:chevron-right', 'mdi:chevron-up', 'mdi:chevron-down', 'mdi:play',
+        'mdi:pause', 'mdi:stop', 'mdi:replay', 'mdi:skip-previous',
+        'mdi:skip-next', 'mdi:keyboard-arrow-down', 'mdi:keyboard-arrow-up', 'mdi:keyboard-arrow-left',
+        'mdi:keyboard-arrow-right', 'mdi:flip-horizontal', 'mdi:fullscreen-exit', 'mdi:filter-off',
+        'mdi:bell-off', 'mdi:forum', 'mdi:forward', 'mdi:volume-medium'
+      ],
+      sharp: [
+        'mdi:home', 'mdi:cog', 'mdi:account', 'mdi:menu', 'mdi:close',
+        'mdi:plus', 'mdi:minus', 'mdi:check', 'mdi:star', 'mdi:heart',
+        'mdi:eye', 'mdi:eye-off', 'mdi:lock', 'mdi:lock-open', 'mdi:download',
+        'mdi:upload', 'mdi:share', 'mdi:link', 'mdi:content-copy', 'mdi:pencil',
+        'mdi:delete', 'mdi:content-save', 'mdi:refresh', 'mdi:sync', 'mdi:rotate-left',
+        'mdi:rotate-right', 'mdi:magnify-plus', 'mdi:magnify-minus', 'mdi:fullscreen',
+        'mdi:filter-list', 'mdi:sort', 'mdi:magnify', 'mdi:calendar', 'mdi:clock',
+        'mdi:bell', 'mdi:email', 'mdi:phone', 'mdi:message', 'mdi:chat',
+        'mdi:comment', 'mdi:reply', 'mdi:send', 'mdi:phone-call', 'mdi:video',
+        'mdi:camera', 'mdi:microphone', 'mdi:volume-high', 'mdi:volume-off', 'mdi:volume-low',
+        'mdi:headphones', 'mdi:speaker', 'mdi:radio', 'mdi:television', 'mdi:arrow-left',
+        'mdi:arrow-right', 'mdi:arrow-up', 'mdi:arrow-down', 'mdi:chevron-left',
+        'mdi:chevron-right', 'mdi:chevron-up', 'mdi:chevron-down', 'mdi:play',
+        'mdi:pause', 'mdi:stop', 'mdi:replay', 'mdi:skip-previous',
+        'mdi:skip-next', 'mdi:keyboard-arrow-down', 'mdi:keyboard-arrow-up', 'mdi:keyboard-arrow-left',
+        'mdi:keyboard-arrow-right', 'mdi:flip-horizontal', 'mdi:fullscreen-exit', 'mdi:filter-off',
+        'mdi:bell-off', 'mdi:forum', 'mdi:forward', 'mdi:volume-medium'
+      ]
+    };
+
+    async function searchIcons(query) {
+      const style = styleFilter.value;
+      
+      try {
+        results.innerHTML = "<div class='loading'>Searching...</div>";
+        currentPage = 0;
+        hasMoreIcons = true;
+        
+        // First try to search from the current loaded icons
+        if (allIcons.length > 0) {
+          const localResults = allIcons.filter(icon => 
+            icon.toLowerCase().includes(query.toLowerCase())
+          );
+          
+          if (localResults.length > 0) {
+            filteredIcons = localResults;
+            displayIconsPaginated();
+            return;
+          }
+        }
+        
+        // If no local results, try API search
+        const res = await fetch(`https://api.iconify.design/search?query=${query}&prefix=mdi:&limit=200`);
+        const data = await res.json();
+
+        if (data.icons && data.icons.length > 0) {
+          filteredIcons = data.icons.slice(0, 100); // Limit for performance
+          displayIconsPaginated();
+        } else {
+          // Fallback to searching in the fallback icons
+          let fallbackResults = [];
+          if (style === 'all') {
+            // Search in all fallback icons
+            for (const styleKey in fallbackIcons) {
+              fallbackResults.push(...fallbackIcons[styleKey].filter(icon => 
+                icon.toLowerCase().includes(query.toLowerCase())
+              ));
+            }
+          } else {
+            // Search in specific style fallback icons
+            fallbackResults = fallbackIcons[style]?.filter(icon => 
+              icon.toLowerCase().includes(query.toLowerCase())
+            ) || [];
+          }
+          
+          if (fallbackResults.length > 0) {
+            filteredIcons = fallbackResults;
+            displayIconsPaginated();
+          } else {
+            results.innerHTML = '<div class="no-results">No icons found</div>';
+          }
+        }
+      } catch (error) {
+        console.error('Search error:', error);
+        
+        // Fallback to searching in the fallback icons
+        let fallbackResults = [];
+        if (style === 'all') {
+          // Search in all fallback icons
+          for (const styleKey in fallbackIcons) {
+            fallbackResults.push(...fallbackIcons[styleKey].filter(icon => 
+              icon.toLowerCase().includes(query.toLowerCase())
+            ));
+          }
+        } else {
+          // Search in specific style fallback icons
+          fallbackResults = fallbackIcons[style]?.filter(icon => 
+            icon.toLowerCase().includes(query.toLowerCase())
+          ) || [];
+        }
+        
+        if (fallbackResults.length > 0) {
+          filteredIcons = fallbackResults;
+          displayIconsPaginated();
+        } else {
+          results.innerHTML = '<div class="no-results">No icons found</div>';
+        }
+      }
+    }
+
+    async function loadAllIcons() {
+      try {
+        if (isLoading) return;
+        isLoading = true;
+        currentPage = 0;
+        
+        results.innerHTML = "<div class='loading'>Loading Material Design Icons...</div>";
+        
+        const style = styleFilter.value;
+        
+        if (style === 'all') {
+          // Load all Material Design Icons without style filtering
+          await loadAllMDIIcons();
+        } else {
+          // Load icons for specific style
+          await loadStyleSpecificIcons(style);
+        }
+        
+        isLoading = false;
+      } catch (error) {
+        console.error('Error loading icons:', error);
+        results.innerHTML = '<div class="no-results">Failed to load icons</div>';
+        isLoading = false;
+      }
+    }
+
+    async function loadAllMDIIcons() {
+      console.log('Loading all Material Design Icons');
+      
+      // Use the /collection API to get all Material Design Icons
+      const res = await fetch(`https://api.iconify.design/collection?prefix=mdi`);
+      if (res.ok) {
+        const data = await res.json();
+        console.log('Collection API Response:', data);
+        
+        let allIconNames = [];
+        
+        // Get uncategorized icons
+        if (data.uncategorized && Array.isArray(data.uncategorized)) {
+          allIconNames.push(...data.uncategorized);
+        }
+        
+        // Get categorized icons
+        if (data.categories && typeof data.categories === 'object') {
+          for (const category in data.categories) {
+            if (Array.isArray(data.categories[category])) {
+              allIconNames.push(...data.categories[category]);
+            }
+          }
+        }
+        
+        // Remove duplicates using Set
+        const uniqueIconNames = [...new Set(allIconNames)];
+        
+        if (uniqueIconNames.length > 0) {
+          // Convert to full icon names with prefix
+          allIcons = uniqueIconNames.map(name => `mdi:${name}`);
+          filteredIcons = [...allIcons];
+          console.log(`Loaded ${allIcons.length} Material Design Icons from collection API`);
+          displayIconsPaginated();
+          return;
+        }
+      }
+      
+      // Fallback to search API
+      try {
+        const searchRes = await fetch(`https://api.iconify.design/search?query=&prefix=mdi:&limit=1000`);
+        if (searchRes.ok) {
+          const searchData = await searchRes.json();
+          if (searchData.icons && searchData.icons.length > 0) {
+            allIcons = searchData.icons;
+            filteredIcons = [...allIcons];
+            console.log(`Loaded ${allIcons.length} Material Design Icons via search API fallback`);
+            displayIconsPaginated();
+            return;
+          }
+        }
+      } catch (searchError) {
+        console.error('Search API fallback failed:', searchError);
+      }
+      
+      // Final fallback - combine all fallback icons
+      console.log('Using fallback icons for all styles');
+      allIcons = [];
+      for (const style in fallbackIcons) {
+        allIcons.push(...fallbackIcons[style]);
+      }
+      filteredIcons = [...allIcons];
+      displayIconsPaginated();
+    }
+
+    async function loadStyleSpecificIcons(style) {
+      console.log(`Loading icons for style: ${style}`);
+      
+      // For specific styles, we'll use the fallback icons since the API doesn't separate by style
+      allIcons = fallbackIcons[style] || [];
+      filteredIcons = [...allIcons];
+      console.log(`Loaded ${allIcons.length} ${style} icons from fallback`);
+      displayIconsPaginated();
+    }
+
+    async function fetchSVG(name) {
+      const res = await fetch(`https://api.iconify.design/${name}.svg`);
+      return await res.text();
+    }
+
+    function createIconCard(name) {
+      const url = `https://api.iconify.design/${name}.svg`;
+      const icon = document.createElement('div');
+      icon.className = "icon-card";
+      
+      // Create tooltip with icon name for clarity
+      const tooltipText = name.replace('mdi:', '').replace('-', ' - '); // Format: "baseline - home"
+      icon.innerHTML = `<img src="${url}" title="${tooltipText}" alt="${tooltipText}" />`;
+      
+      icon.onclick = async () => {
+        const svg = await fetchSVG(name);
+        parent.postMessage({ pluginMessage: { type: "insert-icon", svg } }, "*");
+      };
+      return icon;
+    }
+
+    function displayIconsPaginated() {
+      if (currentPage === 0) {
+        results.innerHTML = "";
+      }
+      
+      if (filteredIcons.length === 0) {
+        results.innerHTML = '<div class="no-results">No icons found</div>';
+        return;
+      }
+      
+      const startIndex = currentPage * iconsPerPage;
+      const endIndex = startIndex + iconsPerPage;
+      const iconsToShow = filteredIcons.slice(startIndex, endIndex);
+      
+      if (iconsToShow.length === 0) {
+        hasMoreIcons = false;
+        return;
+      }
+      
+      // Show loading progress for large icon sets
+      if (filteredIcons.length > iconsPerPage && currentPage === 0) {
+        const progressDiv = document.createElement('div');
+        progressDiv.className = 'loading';
+        progressDiv.innerHTML = `Loading ${startIndex + 1}-${Math.min(endIndex, filteredIcons.length)} of ${filteredIcons.length} icons...`;
+        results.appendChild(progressDiv);
+        
+        // Use setTimeout to allow UI to update before processing
+        setTimeout(() => {
+          results.innerHTML = "";
+          iconsToShow.forEach(name => {
+            results.appendChild(createIconCard(name));
+          });
+          
+          // Add scroll indicator
+          if (endIndex < filteredIcons.length) {
+            addScrollIndicator();
+          }
+        }, 100);
+      } else {
+        iconsToShow.forEach(name => {
+          results.appendChild(createIconCard(name));
+        });
+        
+        // Add scroll indicator if there are more icons
+        if (endIndex < filteredIcons.length) {
+          addScrollIndicator();
+        } else {
+          hasMoreIcons = false;
+        }
+      }
+    }
+
+    function addScrollIndicator() {
+      // Remove existing scroll indicator
+      const existingIndicator = document.querySelector('.scroll-indicator');
+      if (existingIndicator) {
+        existingIndicator.remove();
+      }
+      
+      const indicatorDiv = document.createElement('div');
+      indicatorDiv.className = 'scroll-indicator';
+      indicatorDiv.innerHTML = `
+        <div class="scroll-indicator-content">
+          <div class="scroll-spinner"></div>
+          <span>Scroll to load more icons</span>
+        </div>
+      `;
+      results.appendChild(indicatorDiv);
+    }
+
+    function loadMoreIcons() {
+      if (isLoading || !hasMoreIcons) return;
+      
+      isLoading = true;
+      currentPage++;
+      
+      setTimeout(() => {
+        displayIconsPaginated();
+        isLoading = false;
+      }, 100);
+    }
+
+    // Event listeners
+    searchInput.addEventListener('input', () => {
+      if (searchInput.value.length >= 2) {
+        searchIcons(searchInput.value);
+      } else if (searchInput.value.length === 0) {
+        filteredIcons = [...allIcons];
+        currentPage = 0;
+        hasMoreIcons = true;
+        displayIconsPaginated();
+      }
+    });
+
+    styleFilter.addEventListener('change', () => {
+      loadAllIcons();
+    });
+
+    // Scroll event listener for infinite scroll
+    results.addEventListener('scroll', () => {
+      const { scrollTop, scrollHeight, clientHeight } = results;
+      
+      // Load more icons when user scrolls to 80% of the content
+      if (scrollTop + clientHeight >= scrollHeight * 0.8 && hasMoreIcons && !isLoading) {
+        loadMoreIcons();
+      }
+    });
+
+    // Initialize by loading Material Design Icons
+    loadAllIcons();
+  </script>
+</body>
+</html>

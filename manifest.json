@@ -1,0 +1,15 @@
+{
+  "name": "Moove Icons",
+  "id": "1525316411912312729",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "permissions": [],
+  "documentAccess": "dynamic-page",
+  "enableProposedApi": false,
+  "networkAccess": {
+    "allowedDomains": ["https://api.iconify.design"]
+  }
+  
+}
